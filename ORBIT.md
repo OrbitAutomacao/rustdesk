@@ -6,8 +6,20 @@ Este fork mantém o aplicativo Windows da Orbit. A versão distribuída sai da b
 
 1. Faça as alterações na branch `orbit-windows` e envie os commits ao GitHub.
 2. A publicação da branch inicia `.github/workflows/orbit-windows.yml`. Também é possível iniciar o workflow manualmente pelo GitHub Actions.
-3. Aguarde os testes e o build terminarem. O job `publish-orbit-release` cria a release `orbit-v<VERSION>-<numero da execução>` com `Orbit-Suporte-Remoto-Windows-x64.exe` e `SHA256SUMS.txt`.
+3. Aguarde o build terminar (o workflow não executa os testes Rust). O job `publish-orbit-release` cria a release `orbit-v<VERSION>-<numero da execução>` com `Orbit-Suporte-Remoto-Windows-x64.exe`, `SHA256SUMS.txt` e `orbit-update.json`.
 4. Confira o SHA-256 do instalador antes de distribuí-lo. Instale e teste login, conexão remota e duas sessões em janelas separadas.
+
+## Versão de teste
+
+Envie para uma branch `orbit-teste/<nome>`. O workflow compila e deixa o instalador nos artefatos da execução, sem criar release. Os clientes não recebem nada.
+
+## Aviso de versão nova
+
+O aplicativo lê `orbit-update.json` da última release ao abrir (`src/orbit_update.rs`) e compara o número da execução com o que foi compilado nele (`ORBIT_BUILD`). Se houver versão nova, a tela inicial mostra "Atualizar agora", que baixa o instalador, confere tamanho e SHA-256 e atualiza. A opção "Atualização automática" das configurações faz o mesmo sem perguntar e vem desligada. Versões até a `orbit-v1.5.3-7` não têm essa checagem e precisam ser atualizadas à mão uma vez.
+
+## Tela inicial
+
+Quem recebe suporte vê a tela simples (`flutter/lib/desktop/pages/orbit_home_page.dart`). "Área do técnico", ou o login na conta, abre a tela completa.
 
 O código define o servidor de ID, o relay, a chave pública e a API em `src/common.rs` (`load_custom_client`). A troca desses endereços exige novo build. Nunca coloque senhas, tokens, chaves privadas ou dados de clientes no repositório.
 

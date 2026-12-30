@@ -31,6 +31,8 @@ pub mod ipc;
 pub mod ui;
 pub(crate) mod update_metadata;
 pub(crate) mod update_hash;
+#[cfg(all(target_os = "windows", feature = "flutter"))]
+mod orbit_update;
 #[cfg(target_os = "macos")]
 mod manual_update;
 mod version;

@@ -104,6 +104,10 @@ pub(super) fn verified_update_artifact_from_release_page_url(
     update_url: &str,
     query: &UpdateArtifactQuery<'_>,
 ) -> ResultType<VerifiedUpdateArtifact> {
+    #[cfg(all(target_os = "windows", feature = "flutter"))]
+    if crate::is_custom_client() {
+        return crate::orbit_update::artifact(update_url);
+    }
     let release_id = release_id_from_update_url(update_url)?;
     let display_version = display_version_from_release_id(&release_id)?;
     let expected_artifact_url_prefix =
@@ -155,6 +159,10 @@ fn read_limited_response_bytes<R: Read>(
 }
 
 pub fn get_update_download_file_from_url(url: &str) -> Option<PathBuf> {
+    #[cfg(all(target_os = "windows", feature = "flutter"))]
+    if crate::is_custom_client() {
+        return crate::orbit_update::download_file(url);
+    }
     let parsed = url::Url::parse(url).ok()?;
     // Check the raw prefix before Url normalizes default ports.
     if !url.starts_with("https://github.com/")

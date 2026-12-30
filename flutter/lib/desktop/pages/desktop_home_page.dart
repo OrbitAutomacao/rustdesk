@@ -12,6 +12,7 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
+import 'package:flutter_hbb/desktop/pages/orbit_home_page.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
@@ -59,6 +60,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     final isIncomingOnly = bind.isIncomingOnly();
+    if (bind.isCustomClient() && isWindows) {
+      return Obx(() => _buildBlock(
+          child: _isOrbitTechnician ? _buildFullHome() : _buildOrbitHome()));
+    }
     return _buildBlock(
         child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,6 +73,86 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
       ],
     ));
+  }
+
+  bool get _isOrbitTechnician {
+    final isLogin = gFFI.userModel.userName.value.isNotEmpty;
+    return isLogin ||
+        bind.mainGetLocalOption(key: kOrbitOptionTechnician) == 'Y';
+  }
+
+  Future<void> _setOrbitTechnician(bool value) async {
+    await bind.mainSetLocalOption(
+        key: kOrbitOptionTechnician, value: value ? 'Y' : 'N');
+    if (mounted) setState(() {});
+  }
+
+  Widget _buildFullHome() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildLeftPane(context),
+        const VerticalDivider(width: 1),
+        Expanded(child: buildRightPane(context)),
+      ],
+    );
+  }
+
+  List<Widget> _buildOrbitCards() {
+    final installed = bind.mainIsInstalled();
+    final updateUrl = stateGlobal.updateUrl.value;
+    if (updateUrl.isNotEmpty) {
+      return [
+        OrbitNotice(
+          text: 'Há uma versão nova do suporte remoto.',
+          button: installed ? 'Atualizar agora' : 'Baixar',
+          onPressed: () => installed
+              ? handleUpdate(updateUrl)
+              : launchUrl(Uri.parse(kOrbitInstallerUrl)),
+        )
+      ];
+    }
+    if (!installed) {
+      return [
+        OrbitNotice(
+          text: 'Instale para o técnico ter acesso completo.',
+          button: 'Instalar',
+          onPressed: () async {
+            await rustDeskWinManager.closeAllSubWindows();
+            bind.mainGotoInstall();
+          },
+        )
+      ];
+    }
+    return [buildHelpCards('')];
+  }
+
+  Widget _buildOrbitHome() {
+    final cards = _buildOrbitCards();
+    return ChangeNotifierProvider.value(
+      value: gFFI.serverModel,
+      child: Consumer<ServerModel>(
+        builder: (context, model, child) => ValueListenableBuilder(
+          valueListenable: model.serverId,
+          builder: (context, value, child) {
+            final id = model.serverId.text;
+            return OrbitHomePage(
+              logo: loadLogo(),
+              id: id,
+              status: const OnlineStatusWidget(),
+              cards: cards,
+              onCopy: () {
+                Clipboard.setData(ClipboardData(text: id));
+                showToast(translate('Copied'));
+              },
+              onWhatsApp: () => launchUrl(orbitWhatsAppUri(id)),
+              onTechnician: () => _setOrbitTechnician(true),
+              onSettings: DesktopTabPage.onAddSetting,
+            );
+          },
+        ),
+      ),
+    );
   }
 
   Widget _buildBlock({required Widget child}) {
@@ -89,9 +174,22 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         alignment: Alignment.center,
         child: loadLogo(),
       ),
-      buildTip(context),
+      if (!bind.isCustomClient()) buildTip(context),
+      if (bind.isCustomClient()) const SizedBox(height: 16),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (bind.isCustomClient() && isWindows)
+        Obx(() => stateGlobal.updateUrl.value.isEmpty
+            ? const SizedBox()
+            : Column(children: _buildOrbitCards())
+                .marginSymmetric(horizontal: 12)),
+      if (bind.isCustomClient() &&
+          isWindows &&
+          gFFI.userModel.userName.value.isEmpty)
+        TextButton(
+          onPressed: () => _setOrbitTechnician(false),
+          child: const Text('Voltar à tela simples'),
+        ),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -289,6 +387,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   }
 
   buildPasswordBoard2(BuildContext context, ServerModel model) {
+    if (bind.isCustomClient() && model.approveMode == 'click') {
+      return const SizedBox();
+    }
     RxBool refreshHover = false.obs;
     RxBool editHover = false.obs;
     final textColor = Theme.of(context).textTheme.titleLarge?.color;

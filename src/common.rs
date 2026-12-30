@@ -1068,6 +1068,8 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
 
 pub fn check_software_update() {
     if is_custom_client() {
+        #[cfg(all(target_os = "windows", feature = "flutter"))]
+        std::thread::spawn(|| allow_err!(crate::orbit_update::check()));
         return;
     }
     let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);
@@ -2529,6 +2531,10 @@ pub fn load_custom_client() {
         ] {
             defaults.insert(key.to_owned(), value.to_owned());
         }
+        config::BUILTIN_SETTINGS
+            .write()
+            .unwrap()
+            .insert(keys::OPTION_HIDE_POWERED_BY_ME.to_owned(), "Y".to_owned());
     }
 
     #[cfg(debug_assertions)]

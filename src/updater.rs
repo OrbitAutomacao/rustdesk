@@ -200,6 +200,13 @@ fn check_update(manually: bool) -> ResultType<()> {
     if !(manually || config::Config::get_bool_option(keys::OPTION_ALLOW_AUTO_UPDATE)) {
         return Ok(());
     }
+    #[cfg(all(target_os = "windows", feature = "flutter"))]
+    if crate::is_custom_client() {
+        crate::orbit_update::check()?;
+    } else {
+        do_check_software_update()?;
+    }
+    #[cfg(not(all(target_os = "windows", feature = "flutter")))]
     do_check_software_update()?;
 
     let update_url = crate::common::SOFTWARE_UPDATE_URL.lock().unwrap().clone();
