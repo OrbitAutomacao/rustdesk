@@ -2528,6 +2528,7 @@ pub fn load_custom_client() {
             ("relay-server", "179.197.235.244:21117"),
             ("key", "xRMIJIT7+FGTjRs2TvnbjnJsyK8rvOZC4wYKRV8TEyE="),
             ("approve-mode", "click"),
+            (keys::OPTION_ALLOW_REMOTE_CONFIG_MODIFICATION, "Y"),
         ] {
             defaults.insert(key.to_owned(), value.to_owned());
         }
