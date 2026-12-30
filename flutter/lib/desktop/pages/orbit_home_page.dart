@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 const kOrbitOptionTechnician = 'orbit-technician';
 const kOrbitInstallerUrl =
     'https://github.com/OrbitAutomacao/rustdesk/releases/latest/download/Orbit-Suporte-Remoto-Windows-x64.exe';
-const _kOrbitWhatsApp = '5598991962723';
+const _kOrbitWhatsApp = '559887283041';
 
 const _kNavy = Color(0xFF1D3573);
 const _kCyan = Color(0xFF10B4E4);
