@@ -33,4 +33,4 @@ O aplicativo, o portal, a API e o servidor de ID têm ciclos de publicação ind
 
 ## Grupos de computadores pelo app
 
-Com login de administrador, o botão direito em um computador tem "Colocar em um grupo", e a aba de grupos tem um botão para criar grupo. O app usa as mesmas chamadas do portal (`/api/admin/device_group` e `/api/admin/peer`), com as mesmas regras de grupo privado; não exige mudança no servidor. Tirar um computador de um grupo não é possível: a API ignora o grupo zero. A aba de grupos só lista computadores que têm um usuário definido no portal.
+Com login de administrador, o botão direito em um computador tem "Colocar em um grupo", e a aba de grupos tem um botão para criar grupo. O app usa as mesmas chamadas do portal (`/api/admin/device_group` e `/api/admin/peer`), com as mesmas regras de grupo privado. Tirar do grupo ("Sem grupo") e ver na aba de grupos um computador sem usuário definido exigem a API da Orbit de 31/12/2026 ou mais nova.

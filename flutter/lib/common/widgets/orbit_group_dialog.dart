@@ -71,9 +71,7 @@ Future<int> _findOrCreate(String name) async {
   return created.id;
 }
 
-/// Returns false when the machine has no user on the server: the group tab
-/// lists only machines that have one.
-Future<bool> _assign(String peerId, int groupId) async {
+Future<void> _assign(String peerId, int groupId) async {
   final data = await _adminApi('peer/list',
       query: {'page': '1', 'page_size': '999', 'id': peerId});
   final peer = orbitPeer(data is Map ? data['list'] : null, peerId);
@@ -82,7 +80,6 @@ Future<bool> _assign(String peerId, int groupId) async {
   }
   await _adminApi('peer/update',
       body: {'row_id': peer['row_id'], 'group_id': groupId});
-  return peer['user_id'] != 0;
 }
 
 /// Creates a device group and, when [peerId] is given, moves that machine to
@@ -97,6 +94,7 @@ void orbitGroupDialog({String? peerId}) async {
       return;
     }
   }
+  if (peerId != null) groups.insert(0, const OrbitDeviceGroup(0, 'Sem grupo'));
   int? selected;
   for (final peer in gFFI.groupModel.peers) {
     if (peer.id == peerId) selected = groups.named(peer.device_group_name)?.id;
@@ -119,14 +117,10 @@ void orbitGroupDialog({String? peerId}) async {
       setState(() => saving = true);
       try {
         final target = name.isEmpty ? selected : await _findOrCreate(name);
-        var message = 'Grupo criado';
-        if (peerId != null && target != null) {
-          message = await _assign(peerId, target)
-              ? 'Grupo do computador salvo'
-              : 'Grupo salvo. Para o computador aparecer na aba de grupos, defina um usuário para ele no site.';
-        }
+        if (peerId != null && target != null) await _assign(peerId, target);
         close();
-        showToast(message, timeout: const Duration(seconds: 6));
+        showToast(
+            peerId == null ? 'Grupo criado' : 'Grupo do computador salvo');
         gFFI.groupModel.pull(quiet: true);
       } catch (e) {
         setState(() => saving = false);
