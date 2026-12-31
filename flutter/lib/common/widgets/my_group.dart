@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/hbbs/hbbs.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
+import 'package:flutter_hbb/common/widgets/orbit_group_dialog.dart';
 import 'package:flutter_hbb/common/widgets/peers_view.dart';
 import 'package:flutter_hbb/common/widgets/resizable_side_panel.dart';
 import 'package:flutter_hbb/consts.dart';
@@ -151,6 +152,14 @@ class _MyGroupState extends State<MyGroup> {
             isDense: true,
           ),
         ).workaroundFreezeLinuxMint()),
+        Obx(() => gFFI.userModel.isAdmin.value
+            ? IconButton(
+                tooltip: 'Novo grupo',
+                iconSize: 20,
+                icon: const Icon(Icons.create_new_folder_outlined),
+                onPressed: () => orbitGroupDialog(),
+              )
+            : const SizedBox.shrink()),
       ],
     );
   }

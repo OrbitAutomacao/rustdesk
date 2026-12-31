@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
+import 'package:flutter_hbb/common/widgets/orbit_group_dialog.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/peer_tab_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -1056,6 +1057,19 @@ abstract class BasePeerCard extends StatelessWidget {
   }
 
   @protected
+  MenuEntryBase<String> _groupAction(String id) {
+    return MenuEntryButton<String>(
+      childBuilder: (TextStyle? style) => Text(
+        'Colocar em um grupo',
+        style: style,
+      ),
+      proc: () => orbitGroupDialog(peerId: id),
+      padding: menuPadding,
+      dismissOnClicked: true,
+    );
+  }
+
+  @protected
   Future<String> _getAlias(String id) async =>
       await bind.mainGetPeerOption(id: id, key: 'alias');
 
@@ -1097,6 +1111,9 @@ class RecentPeerCard extends BasePeerCard {
     if (gFFI.userModel.userName.isNotEmpty) {
       menuItems.add(_addToAb(peer));
     }
+    if (gFFI.userModel.isAdmin.value) {
+      menuItems.add(_groupAction(peer.id));
+    }
 
     menuItems.add(MenuEntryDivider());
     menuItems.add(_removeAction(peer.id));
@@ -1137,6 +1154,9 @@ class FavoritePeerCard extends BasePeerCard {
     if (gFFI.userModel.userName.isNotEmpty) {
       menuItems.add(_addToAb(peer));
     }
+    if (gFFI.userModel.isAdmin.value) {
+      menuItems.add(_groupAction(peer.id));
+    }
 
     menuItems.add(MenuEntryDivider());
     menuItems.add(_removeAction(peer.id));
@@ -1176,6 +1196,9 @@ class DiscoveredPeerCard extends BasePeerCard {
 
     if (gFFI.userModel.userName.isNotEmpty) {
       menuItems.add(_addToAb(peer));
+    }
+    if (gFFI.userModel.isAdmin.value) {
+      menuItems.add(_groupAction(peer.id));
     }
 
     menuItems.add(MenuEntryDivider());
@@ -1225,6 +1248,9 @@ class AddressBookPeerCard extends BasePeerCard {
     }
     if (addressbooks.isNotEmpty) {
       menuItems.add(_addToAb(peer));
+    }
+    if (gFFI.userModel.isAdmin.value) {
+      menuItems.add(_groupAction(peer.id));
     }
     menuItems.add(_existIn());
     if (gFFI.abModel.current.canWrite()) {
@@ -1350,6 +1376,9 @@ class MyGroupPeerCard extends BasePeerCard {
     // }
     if (gFFI.userModel.userName.isNotEmpty) {
       menuItems.add(_addToAb(peer));
+    }
+    if (gFFI.userModel.isAdmin.value) {
+      menuItems.add(_groupAction(peer.id));
     }
     return menuItems;
   }

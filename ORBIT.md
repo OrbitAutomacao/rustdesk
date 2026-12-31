@@ -30,3 +30,7 @@ O código define o servidor de ID, o relay, a chave pública e a API em `src/com
 - Servidor de ID (`hbbs`): a instalação atual usa a correção de troca de chaves do [PR rustdesk-server#706](https://github.com/rustdesk/rustdesk-server/pull/706). O procedimento de reprodução e reversão está no `ORBIT.md` do repositório da API.
 
 O aplicativo, o portal, a API e o servidor de ID têm ciclos de publicação independentes. Enviar esta branch gera um instalador; não atualiza o VPS.
+
+## Grupos de computadores pelo app
+
+Com login de administrador, o botão direito em um computador tem "Colocar em um grupo", e a aba de grupos tem um botão para criar grupo. O app usa as mesmas chamadas do portal (`/api/admin/device_group` e `/api/admin/peer`), com as mesmas regras de grupo privado; não exige mudança no servidor. Tirar um computador de um grupo não é possível: a API ignora o grupo zero. A aba de grupos só lista computadores que têm um usuário definido no portal.
